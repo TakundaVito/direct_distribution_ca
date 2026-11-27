@@ -2,7 +2,7 @@
 
 ## Status on 27 November 2026
 
-The app source has been pushed to https://github.com/TakundaVito/Direct-Distribution on branch `main`. Render and Supabase connections have been verified with read-only account discovery. No hosting service or new Supabase project has been created yet.
+The app source has been pushed to https://github.com/TakundaVito/direct_distribution_ca on branch `main`. Render and Supabase connections have been verified with read-only account discovery. No hosting service or new Supabase project has been created yet.
 
 Render lists “My Workspace”; the provider requires the user to explicitly choose it before provisioning. Supabase lists the “Vitaw Technologies” organization and one project belonging to a different application. That existing project has not been modified. The user has been asked to select the organization for a new Direct Distribution project.
 
@@ -25,3 +25,5 @@ Follow [commerce setup](COMMERCE_SETUP.md) to apply migrations, confirm stock/pr
 The app uses Node/Postgres server features. The available Sites hosting runtime is different, so this task preserves the agreed Render/Supabase stack instead of rewriting the app for another host merely to obtain a URL.
 
 The Git source prerequisite is satisfied. Deployment is awaiting the explicit Render workspace and Supabase organization choices required by the connected providers.
+
+The user selected `TakundaVito/direct_distribution_ca` as the repository for all app operations. The prior repository is retained as historical source; deployment uses the newly selected repository and main branch. The previously discussed Render workspace and Supabase organization are used for this app. A new Supabase project was quoted at $0/month; PayPal remains sandbox.
