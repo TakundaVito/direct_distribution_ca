@@ -1,0 +1,15 @@
+'use client';
+import { useRef } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { Menu, X, Search, ArrowUpRight, Package, CalendarDays, Camera, UserRound, ShieldCheck, Mail } from 'lucide-react';
+import { AccountCartLinks } from './cart-provider';
+import { NavigationLink } from './navigation-link';
+
+const links=[['/products','The shop',Package],['/rentals','Event rentals',CalendarDays],['/photography','Photography',Camera],['/bookings','Plan your event',CalendarDays],['/account','Your account',UserRound],['/contact','Contact',Mail],['/admin','Business admin',ShieldCheck]] as const;
+function Brand(){return <Link href="/" className="brand" aria-label="Direct Distribution home"><span className="logo-frame"><Image src="/logo.jpg" width={970} height={970} alt="Direct Distribution Inc." priority/></span><span>Direct Distribution<small>Shop · Rent · Celebrate</small></span></Link>;}
+export function SearchForm({initial='',label='Search products and rentals'}:{initial?:string;label?:string}){return <form action="/search" method="get" role="search" className="site-search" aria-label={label}><input name="q" type="search" aria-label={label} placeholder="Search binders, rentals & more" defaultValue={initial} maxLength={120}/><button type="submit" aria-label="Search"><Search size={20}/></button></form>;}
+export function SiteHeader(){
+ const drawer=useRef<HTMLDialogElement>(null);
+ return <><header className="store-header"><div className="store-header-row"><button className="menu-toggle" type="button" aria-label="Open navigation menu" aria-haspopup="dialog" onClick={()=>drawer.current?.showModal()}><Menu size={23}/></button><Brand/><div className="desktop-search"><SearchForm/></div><AccountCartLinks/></div><div className="mobile-search"><SearchForm label="Search the store"/></div><nav className="store-categories" aria-label="Main navigation"><NavigationLink href="/products">The shop</NavigationLink><NavigationLink href="/rentals">Event rentals</NavigationLink><NavigationLink href="/photography">Photography</NavigationLink><NavigationLink href="/bookings" className="event-nav">Plan your event<ArrowUpRight size={14}/></NavigationLink></nav></header><dialog ref={drawer} className="navigation-drawer" aria-labelledby="menu-title" onClick={e=>{if(e.target===e.currentTarget)drawer.current?.close();}}><div className="drawer-top"><Brand/><button className="icon-button" aria-label="Close navigation menu" onClick={()=>drawer.current?.close()}><X size={24}/></button></div><p id="menu-title" className="eyebrow">EXPLORE DIRECT DISTRIBUTION</p><nav aria-label="Sidebar navigation" onClick={e=>{if((e.target as HTMLElement).closest('a'))drawer.current?.close();}}>{links.map(([href,label,Icon])=><NavigationLink key={href} href={href}><Icon size={20}/><span>{label}</span><ArrowUpRight size={16}/></NavigationLink>)}</nav><div className="drawer-note"><p>For your everyday.<br/>For your special days.</p><span>Shopping & booking requests · CAD</span></div></dialog></>;
+}

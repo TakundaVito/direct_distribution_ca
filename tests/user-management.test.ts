@@ -1,0 +1,5 @@
+import { it,expect } from 'vitest';
+import { assertUserManagement,isSuspended,userAction } from '../src/lib/user-management';
+it('allows only owners to manage customer accounts and protects all business roles',()=>{expect(()=>assertUserManagement('staff','actor','customer')).toThrow('Only the owner');expect(()=>assertUserManagement('owner','actor','actor')).toThrow('own account');for(const role of ['owner','staff'])expect(()=>assertUserManagement('owner','actor','target',role)).toThrow('protected');expect(()=>assertUserManagement('owner','actor','customer')).not.toThrow();});
+it('requires a reason and refuses arbitrary role grants or deletion',()=>{const input={id:crypto.randomUUID(),action:'suspend',reason:'Customer request'};expect(userAction.safeParse(input).success).toBe(true);for(const changed of [{reason:''},{action:'delete'},{role:'owner'}])expect(userAction.safeParse({...input,...changed}).success).toBe(false);});
+it('treats only future ban expiry as suspended',()=>{expect(isSuspended('2099-01-01')).toBe(true);expect(isSuspended('2000-01-01')).toBe(false);expect(isSuspended(null)).toBe(false);});

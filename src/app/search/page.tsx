@@ -1,0 +1,10 @@
+import Link from 'next/link';
+import { getCatalog } from '@/lib/catalog';
+import { searchCatalog } from '@/lib/catalog-search';
+import { CatalogCard } from '@/components/catalog-card';
+export const metadata={title:'Search the collection',robots:{index:false,follow:true}};
+export default async function SearchPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
+ const params=await searchParams;const q=(typeof params.q==='string'?params.q:'').trim().slice(0,120),kind=typeof params.kind==='string'?params.kind:'all',sort=typeof params.sort==='string'?params.sort:'name';
+ const items=searchCatalog(await getCatalog(),{q,kind,sort});
+ return <main id="main" className="search-page"><div className="page-heading"><p className="eyebrow">FIND YOUR NEXT FAVOURITE</p><h1>{q?<>Results for “{q}”</>:'Explore the collection'}</h1><p>Search the shop and event rentals in one place.</p></div><section className="section"><form action="/search" method="get" className="search-filters"><label className="field">Search<input type="search" name="q" defaultValue={q} maxLength={120} placeholder="What are you looking for?"/></label><label className="field">Collection<select name="kind" defaultValue={kind}><option value="all">All collections</option><option value="product">The shop</option><option value="rental">Event rentals</option></select></label><label className="field">Sort by<select name="sort" defaultValue={sort}><option value="name">Name</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label><button className="button">Search collection</button></form><p className="search-count" role="status">{items.length} {items.length===1?'result':'results'}</p>{items.length?<div className="grid four">{items.map(item=><CatalogCard key={item.kind+item.id} item={item}/>)}</div>:<div className="empty"><h2>No matches just yet.</h2><p>Try a shorter search or choose another collection.</p><Link className="button secondary" href="/search">Browse everything</Link></div>}</section></main>;
+}

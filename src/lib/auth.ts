@@ -4,9 +4,11 @@ import { sessionClient } from './supabase/session';
 import { env } from './env';
 import { db } from './db';
 import { adminUsers } from '@/db/schema';
+import { serviceClient } from './supabase/service';
+import { isSuspended } from './user-management';
 import { CommerceError } from './commerce-input';
 export function authConfigured(){const e=env();return !!(e.SUPABASE_URL&&e.SUPABASE_ANON_KEY);}
-export async function currentUser(){if(!authConfigured())return null;const client=await sessionClient();const {data,error}=await client.auth.getUser();return error?null:data.user;}
+export async function currentUser(){if(!authConfigured())return null;const client=await sessionClient();const {data,error}=await client.auth.getUser();if(error||!data.user)return null;if(env().SUPABASE_SERVICE_ROLE_KEY){const checked=await serviceClient().auth.admin.getUserById(data.user.id);if(checked.error||!checked.data.user||isSuspended(checked.data.user.banned_until))return null;}return data.user;}
 export async function requireUser(){const user=await currentUser();if(!user)throw new CommerceError(401,'Please sign in to continue.');return user;}
 export async function adminIdentity(){
  const user=await requireUser();if(env().CATALOG_MODE!=='database')throw new CommerceError(503,'Connect the business database to use administration.');

@@ -6,7 +6,7 @@ it('server credentials cannot enter any client import graph',()=>{
  const all=files(resolve('src'));
  function visit(file:string,seen:Set<string>){
   if(seen.has(file))return;seen.add(file);const source=readFileSync(file,'utf8');
-  expect(source,`${file} is reachable from a client module`).not.toMatch(/SUPABASE_SERVICE_ROLE_KEY|import\s+['"]server-only['"]/);
+  expect(source,`${file} is reachable from a client module`).not.toMatch(/SUPABASE_SERVICE_ROLE_KEY|GROQ_API_KEY|import\s+['"]server-only['"]/);
   for(const m of source.matchAll(/(?:from\s*|import\s*)['"]([^'"]+)['"]/g)){
    if(!m[1].startsWith('.')&&!m[1].startsWith('@/'))continue;
    const base=m[1].startsWith('@/')?resolve('src',m[1].slice(2)):resolve(dirname(file),m[1]);

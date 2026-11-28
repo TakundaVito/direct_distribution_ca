@@ -1,4 +1,27 @@
 import { test,expect } from '@playwright/test';
+test('store search and logo sidebar work on every viewport',async({page})=>{
+ await page.goto('/');
+ await page.getByRole('button',{name:'Open navigation menu'}).click();
+ const sidebar=page.getByRole('navigation',{name:'Sidebar navigation'});
+ await expect(sidebar).toBeVisible();
+ await sidebar.getByRole('link',{name:'The shop',exact:true}).click();
+ await expect(page).toHaveURL(/\/products$/);
+ await expect(sidebar).not.toBeVisible();
+ await page.getByRole('searchbox',{name:/Search products and rentals|Search the store/}).fill('arch');
+ await page.getByRole('button',{name:'Search',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Results for “arch”'})).toBeVisible();
+ await expect(page.getByRole('status')).toContainText('1 result');
+ await expect(page.locator('main a[href="/rentals/arch-rental"]')).toBeVisible();
+ await page.getByRole('button',{name:'Open shopping assistant'}).click();
+ await expect(page.getByRole('dialog',{name:'Your little extra help.'})).toBeVisible();
+ await page.getByRole('button',{name:'What can I rent?',exact:true}).click();
+ await expect(page.getByLabel('Ask the shopping assistant')).toHaveValue('What can I rent?');
+ await page.getByRole('button',{name:'Close shopping assistant'}).click();
+ await page.goto('/admin');
+ await page.getByRole('button',{name:'Users',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'User management'})).toBeVisible();
+ await expect(page.getByText(/User management preview/)).toBeVisible();
+});
 test('events navigation and booking tabs work',async({page})=>{
  await page.goto('/products');
  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Event rentals',exact:true}).click();

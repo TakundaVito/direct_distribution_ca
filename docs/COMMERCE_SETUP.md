@@ -65,3 +65,13 @@ Order creation, payment confirmation and admin status changes write outbox event
 ## Before real payments
 
 Keep this integration in sandbox until the actual provider flow, email delivery, legal content, shipping/taxes, customer Auth/MFA and Supabase REST RLS checks pass against the intended services. No live payments were executed in this task. Switching provider credentials/environment is a separate operator action after those launch tasks are complete.
+
+## Shopping assistant (Groq)
+
+Set `GROQ_API_KEY` in Render's environment settings; never commit or use a NEXT_PUBLIC key. `GROQ_MODEL` defaults to `openai/gpt-oss-20b` and can select another compatible text chat model available to your Groq account. The server calls only https://api.groq.com/openai/v1/chat/completions. See https://console.groq.com/docs/text-chat and https://console.groq.com/docs/models.
+
+The chat sends bounded user/assistant messages and public catalog data only. It has no order/account access or action tools. No key means an honest unavailable message. Requests have a 20-second timeout, 1,500 output-token cap, per-client hourly limit of 20 and an instance-wide hourly cap of 100. Preview counters are in memory; database mode uses persistent per-client counters. Configure provider spend limits before enabling; instance counters reset on restart and need shared storage before horizontal scaling.
+
+## User management
+
+The Users tab is owner-only and requires MFA, database connection and the server-only Supabase service key. It lists paginated Auth accounts, joins public display names from private customer profiles, and permits suspension/restoration of customer accounts with a mandatory audit reason. Self and business administrator accounts are protected. The server rechecks Auth suspension for signed-in requests, including existing access tokens. Every mutation records an audit intent before the Auth API call and records completion/failure afterward; an external API and database cannot share one transaction, so interrupted attempts remain visible for reconciliation. Account creation uses normal customer sign-up. Business roles remain in the existing owner provisioning process; the UI does not grant roles or delete accounts.
