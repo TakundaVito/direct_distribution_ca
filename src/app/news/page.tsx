@@ -1,0 +1,9 @@
+import Link from 'next/link';
+import { journal,filterJournal } from '@/lib/journal';
+import { JournalCard } from '@/components/journal-card';
+import { metadata } from '@/lib/seo';
+export const generateMetadata=()=>metadata('News & Blog','Ideas for everyday organisation, event planning and the latest from Direct Distribution.','/news');
+export default async function News({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
+ const params=await searchParams;const q=(typeof params.q==='string'?params.q:'').slice(0,120),category=typeof params.category==='string'?params.category:'All';const items=filterJournal(q,category),categories=['All',...new Set(journal.map(a=>a.category))];
+ return <main id="main"><header className="journal-heading"><p className="eyebrow"><span className="dot"/> THE DD JOURNAL</p><h1>Good ideas.<br/><em>Lovely little details.</em></h1><p>News, planning notes and a little inspiration for your everyday and your special days.</p></header><section className="section journal-section"><form className="journal-filters" action="/news"><label className="field">Find a story<input type="search" name="q" defaultValue={q} maxLength={120} placeholder="Search the journal…"/></label><label className="field">Topic<select name="category" defaultValue={category}>{categories.map(c=><option key={c}>{c}</option>)}</select></label><button className="button">Find stories</button></form><p className="journal-count" role="status">{items.length} {items.length===1?'story':'stories'}</p>{items.length?<div className="journal-grid">{items.map(article=><JournalCard key={article.slug} article={article}/>)}</div>:<div className="empty"><h2>No stories found.</h2><p>Try another topic or search.</p><Link href="/news" className="button secondary">All stories</Link></div>}</section></main>;
+}

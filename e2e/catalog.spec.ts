@@ -1,4 +1,14 @@
 import { test,expect } from '@playwright/test';
+test('news stories are reachable from navigation',async({page})=>{
+ await page.goto('/');
+ await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'News & Blog',exact:true}).click();
+ await expect(page).toHaveURL(/\/news$/);
+ await page.getByRole('link').filter({hasText:'Your occasion starts with a few good details.'}).click();
+ await expect(page.getByRole('heading',{level:1})).toHaveText('Your occasion starts with a few good details.');
+ await expect(page.getByRole('heading',{name:'Prepare your enquiry'})).toBeVisible();
+ await page.getByRole('link',{name:'← News & Blog',exact:true}).click();
+ await expect(page).toHaveURL(/\/news$/);
+});
 test('store search and logo sidebar work on every viewport',async({page})=>{
  await page.goto('/');
  await page.getByRole('button',{name:'Open navigation menu'}).click();
