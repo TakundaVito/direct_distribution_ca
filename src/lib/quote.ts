@@ -26,12 +26,12 @@ export async function quoteCart(input:z.infer<typeof quoteInput>,reader?:Pick<Re
  const settings=preview?emptySettings:await getCommerceSettings(connection!),matches=matchingServices(input.address,settings);
  const services=matches.map(s=>({id:s.id,name:s.name,rateCents:s.freeAtCents!==null&&subtotalCents>=s.freeAtCents?0:s.rateCents}));
  const base={preview,ready:false,lines,subtotalCents,shippingCents:null,taxCents:null,totalCents:null,currency:'CAD' as const,services,service:null,estimate:null};
- if(!matches.length)return {...base,message:settings.zones.length?'Shipping is not configured for this address. Please contact the business.':'Shipping rates and delivery times are awaiting configuration by the business.'};
+ if(!matches.length)return {...base,message:settings.zones.length?'Delivery is not available for this address yet.':'Delivery rates and estimates are currently unavailable. You have not been charged.'};
  const zone=input.service?matches.find(s=>s.id===input.service):matches[0];if(!zone)throw new CommerceError(400,'Select a shipping service available for this address.');
  const shippingCents=services.find(s=>s.id===zone.id)!.rateCents,taxRule=settings.taxRules[`${input.address.country}:${input.address.region}`];
  const estimate=estimateDelivery(settings,zone);
- if(!taxRule)return {...base,shippingCents,estimate,service:zone.id,message:'Tax settings for this destination need business approval before payment.'};
+ if(!taxRule)return {...base,shippingCents,estimate,service:zone.id,message:'We cannot confirm the final total for this destination yet. Payment is unavailable.'};
  const taxCents=calculateTax(subtotalCents,shippingCents,taxRule),totalCents=subtotalCents+shippingCents+taxCents;
  const revision=createHash('sha256').update(JSON.stringify({lines,address:input.address,service:zone.id,shippingCents,taxCents,totalCents,estimate})).digest('hex');
- return {...base,revision,ready:!preview&&settings.checkoutEnabled,shippingCents,taxCents,totalCents,estimate,service:zone.id,message:!settings.checkoutEnabled?'Checkout will open when the business enables it.':preview?'Preview only. Payments require the business database.':undefined};
+ return {...base,revision,ready:!preview&&settings.checkoutEnabled,shippingCents,taxCents,totalCents,estimate,service:zone.id,message:!settings.checkoutEnabled?'Online checkout is currently unavailable. You have not been charged.':preview?'Online payment is currently unavailable. You have not been charged.':undefined};
 }

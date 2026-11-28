@@ -13,7 +13,7 @@ const input=z.discriminatedUnion('action',[
  z.object({action:z.literal('signOut')}).strict()
 ]);
 export async function POST(request:Request){try{
- checkOrigin(request);if(!authConfigured())throw new CommerceError(503,'Accounts will open when the business connects Supabase. You can still try guest checkout.');
+ checkOrigin(request);if(!authConfigured())throw new CommerceError(503,'Account sign-in is temporarily unavailable. Please try again later.');
  if(!await allowRequest(request,env().CATALOG_MODE==='preview','auth',20))throw new CommerceError(429,'Too many attempts. Please try again later.');
  const body=await readJson(request,input),client=await sessionClient();
  if(body.action==='signOut'){await client.auth.signOut();return Response.json({message:'You are signed out.'});}

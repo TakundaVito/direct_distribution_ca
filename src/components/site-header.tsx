@@ -2,11 +2,11 @@
 import { useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Menu, X, Search, ArrowUpRight, Package, CalendarDays, Camera, UserRound, ShieldCheck, Mail, Newspaper } from 'lucide-react';
+import { Menu, X, Search, ArrowUpRight, Package, CalendarDays, Camera, UserRound, Mail, Newspaper } from 'lucide-react';
 import { AccountCartLinks } from './cart-provider';
 import { NavigationLink } from './navigation-link';
 
-const links=[['/products','The shop',Package],['/rentals','Event rentals',CalendarDays],['/photography','Photography',Camera],['/bookings','Plan your event',CalendarDays],['/news','News & Blog',Newspaper],['/account','Your account',UserRound],['/contact','Contact',Mail],['/admin','Business admin',ShieldCheck]] as const;
+const links=[['/products','The shop',Package],['/rentals','Event rentals',CalendarDays],['/photography','Photography',Camera],['/bookings','Plan your event',CalendarDays],['/news','News & Blog',Newspaper],['/account','Your account',UserRound],['/contact','Contact',Mail],] as const;
 function Brand(){return <Link href="/" className="brand" aria-label="Direct Distribution home"><span className="logo-frame"><Image src="/brand-mark.svg" width={320} height={220} alt="Direct Distribution Inc." priority/></span><span>Direct Distribution<small>Shop · Rent · Celebrate</small></span></Link>;}
 export function SearchForm({initial='',label='Search products and rentals'}:{initial?:string;label?:string}){return <form action="/search" method="get" role="search" className="site-search" aria-label={label}><input name="q" type="search" aria-label={label} placeholder="Search binders, rentals & more" defaultValue={initial} maxLength={120}/><button type="submit" aria-label="Search"><Search size={20}/></button></form>;}
 export function SiteHeader(){

@@ -11,7 +11,7 @@ export async function GET(request:Request){
  if(range.data.start<new Date().toISOString().slice(0,10)||Date.parse(range.data.end)-Date.parse(range.data.start)>90*86400000)return Response.json({message:'Choose a future rental range of up to 90 days.'},{status:400});
  try{
   const item=await getItem('rental',slug.data);if(!item)return Response.json({message:'Rental not found.'},{status:404});
-  if(env().CATALOG_MODE==='preview')return Response.json({preview:true,available:null,message:'Preview: these dates can be added to a draft request. Live availability needs the business database.'},{headers:{'Cache-Control':'no-store'}});
+  if(env().CATALOG_MODE==='preview')return Response.json({preview:true,available:null,message:'These dates are not reserved. Availability must be confirmed before booking.'},{headers:{'Cache-Control':'no-store'}});
   const result=await db().execute(sql`select 1 from rental_bookings where item_id=${item.id} and (status='confirmed' or (status='held' and hold_expires_at>now())) and during && daterange(${range.data.start}::date,${range.data.end}::date+1+${item.bufferDays}::integer,'[)') limit 1`);
   const available=result.length===0;return Response.json({available,preview:false,message:available?'No confirmed reservation conflicts with these dates. You can request them for review.':'These dates are reserved. Please choose another date range.'},{headers:{'Cache-Control':'no-store'}});
  }catch{return Response.json({message:'Availability is temporarily unavailable. Please try again.'},{status:503});}

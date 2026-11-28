@@ -31,9 +31,8 @@ test('store search and logo sidebar work on every viewport',async({page})=>{
  await expect(page.getByLabel('Ask the shopping assistant')).toHaveValue('What can I rent?');
  await page.getByRole('button',{name:'Close shopping assistant'}).click();
  await page.goto('/admin');
- await page.getByRole('button',{name:'Users',exact:true}).click();
- await expect(page.getByRole('heading',{name:'User management'})).toBeVisible();
- await expect(page.getByText(/User management preview/)).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Manage your business.'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeDisabled();
 });
 test('events navigation and booking tabs work',async({page})=>{
  await page.goto('/products');
@@ -58,12 +57,12 @@ test('rental search, details and a preview booking request',async({page})=>{
  await page.getByLabel('Start date',{exact:true}).fill('2090-01-01');
  await page.getByLabel('End date',{exact:true}).fill('2090-01-02');
  await page.getByRole('button',{name:'Check dates',exact:true}).click();
- await expect(page.getByRole('status')).toContainText('Preview');
+ await expect(page.getByRole('status')).toContainText('not reserved');
  await page.getByRole('link',{name:'Request these dates'}).click();
  await page.getByLabel('Your name',{exact:true}).fill('Preview Customer');
  await page.getByLabel('Email address',{exact:true}).fill('preview@example.com');
  await page.getByRole('button',{name:'Send booking request',exact:true}).click();
- await expect(page.getByRole('status')).toContainText('nothing was saved or sent');
+ await expect(page.getByRole('status')).toContainText('not been sent');
 });
 test('optional photography fields stay optional',async({page})=>{
  await page.goto('/bookings?type=photography&start=2090-01-01');
