@@ -10,6 +10,7 @@ export async function POST(request:Request){try{
  const token=process.env.ADMIN_BOOTSTRAP_TOKEN,expires=Date.parse(process.env.ADMIN_BOOTSTRAP_EXPIRES??'');
  const supplied=request.headers.get('authorization')?.replace(/^Bearer /,'')??'';
  if(!token||token.length<48||!Number.isFinite(expires)||expires<Date.now()||supplied.length!==token.length||!timingSafeEqual(Buffer.from(supplied),Buffer.from(token)))throw new CommerceError(404,'Not found.');
+ if(!process.env.SUPABASE_SERVICE_ROLE_KEY)throw new CommerceError(503,'SUPABASE_SERVICE_ROLE_KEY is missing from Render.');
  const body=await readJson(request,z.object({password:z.string().min(24).max(128)}).strict());
  await db().transaction(async tx=>{
   await tx.execute(sql`select pg_advisory_xact_lock(71391234)`);
