@@ -11,7 +11,7 @@ export function authConfigured(){const e=env();return !!(e.SUPABASE_URL&&e.SUPAB
 export async function currentUser(){if(!authConfigured())return null;const client=await sessionClient();const {data,error}=await client.auth.getUser();if(error||!data.user)return null;if(env().SUPABASE_SERVICE_ROLE_KEY){const checked=await serviceClient().auth.admin.getUserById(data.user.id);if(checked.error||!checked.data.user||isSuspended(checked.data.user.banned_until))return null;}return data.user;}
 export async function requireUser(){const user=await currentUser();if(!user)throw new CommerceError(401,'Please sign in to continue.');return user;}
 export async function adminIdentity(){
- const user=await requireUser();if(env().CATALOG_MODE!=='database')throw new CommerceError(503,'Connect the business database to use administration.');
+ const user=await requireUser();if(!env().DATABASE_URL)throw new CommerceError(503,'Connect the business database to use administration.');
  const [admin]=await db().select().from(adminUsers).where(eq(adminUsers.id,user.id));
  if(!admin||!['owner','staff'].includes(admin.role))throw new CommerceError(403,'This account does not have administrator access.');
  return {user,role:admin.role};
