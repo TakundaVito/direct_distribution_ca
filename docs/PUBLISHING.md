@@ -37,4 +37,4 @@ The user selected `TakundaVito/direct_distribution_ca` as the repository for all
 
 The owner selected `directdistribution.vitaw.co.zw`. It is associated with Render service `srv-dc4g7956e07s73f5m0o0`. A Hostinger CNAME record named `directdistribution` points to `direct-distribution-ca.onrender.com`, TTL 300 seconds. No existing DNS records were changed. Google and Cloudflare public resolvers returned the new CNAME.
 
-`NEXT_PUBLIC_SITE_URL` is set to `https://directdistribution.vitaw.co.zw` on Render. Domain verification and automatic TLS issuance must complete before the custom address is advertised as ready. The Render address remains enabled. Commerce remains in preview mode.
+`NEXT_PUBLIC_SITE_URL` is set to `https://directdistribution.vitaw.co.zw` on Render. Render domain verification and automatic TLS issuance completed. HTTPS returned 200 for the homepage with certificate validation enabled. The Render address remains enabled. Commerce remains in preview mode.
