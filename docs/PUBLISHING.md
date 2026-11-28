@@ -32,3 +32,9 @@ The app uses Node/Postgres server features. The available Sites hosting runtime 
 The Git source prerequisite and online preview deployment are complete. Commerce activation remains pending the private credentials and business settings described above.
 
 The user selected `TakundaVito/direct_distribution_ca` as the repository for all app operations. The prior repository is retained as historical source; deployment uses the newly selected repository and main branch. The previously discussed Render workspace and Supabase organization are used for this app. A new Supabase project was quoted at $0/month; PayPal remains sandbox.
+
+## Custom domain — 28 November 2026
+
+The owner selected `directdistribution.vitaw.co.zw`. It is associated with Render service `srv-dc4g7956e07s73f5m0o0`. A Hostinger CNAME record named `directdistribution` points to `direct-distribution-ca.onrender.com`, TTL 300 seconds. No existing DNS records were changed. Google and Cloudflare public resolvers returned the new CNAME.
+
+`NEXT_PUBLIC_SITE_URL` is set to `https://directdistribution.vitaw.co.zw` on Render. Domain verification and automatic TLS issuance must complete before the custom address is advertised as ready. The Render address remains enabled. Commerce remains in preview mode.
