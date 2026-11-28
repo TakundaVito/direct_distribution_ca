@@ -1,7 +1,7 @@
 import { beforeEach,describe,it,expect,vi } from 'vitest';
 vi.mock('server-only',()=>({}));
 const mocks=vi.hoisted(()=>({user:null as {id:string}|null,role:[] as {role:string}[],level:'aal1',service:false,banned:null as string|null}));
-vi.mock('../src/lib/env',()=>({env:()=>({NEXT_PUBLIC_SITE_URL:'http://localhost:3000',SUPABASE_URL:'https://test.supabase.co',SUPABASE_ANON_KEY:'anon',CATALOG_MODE:'database',SUPABASE_SERVICE_ROLE_KEY:mocks.service?'fixture':undefined})}));
+vi.mock('../src/lib/env',()=>({env:()=>({NEXT_PUBLIC_SITE_URL:'http://localhost:3000',SUPABASE_URL:'https://test.supabase.co',SUPABASE_ANON_KEY:'anon',CATALOG_MODE:'preview',DATABASE_URL:'postgres://fixture',SUPABASE_SERVICE_ROLE_KEY:mocks.service?'fixture':undefined})}));
 vi.mock('../src/lib/supabase/service',()=>({serviceClient:()=>({auth:{admin:{getUserById:async()=>({data:{user:{id:mocks.user?.id,banned_until:mocks.banned}},error:null})}}})}));
 vi.mock('../src/lib/supabase/session',()=>({sessionClient:async()=>({auth:{getUser:async()=>({data:{user:mocks.user},error:null}),mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:mocks.level},error:null})}}})}));
 vi.mock('../src/lib/db',()=>({db:()=>({select:()=>({from:()=>({where:async()=>mocks.role})})})}));
