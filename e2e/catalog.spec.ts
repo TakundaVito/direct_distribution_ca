@@ -7,6 +7,9 @@ test('store search and logo sidebar work on every viewport',async({page})=>{
  await sidebar.getByRole('link',{name:'The shop',exact:true}).click();
  await expect(page).toHaveURL(/\/products$/);
  await expect(sidebar).not.toBeVisible();
+ await page.getByRole('button',{name:'Open navigation menu'}).click();
+ await page.locator('dialog.navigation-drawer').getByRole('link',{name:'Direct Distribution home'}).click();
+ await expect(sidebar).not.toBeVisible();
  await page.getByRole('searchbox',{name:/Search products and rentals|Search the store/}).fill('arch');
  await page.getByRole('button',{name:'Search',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Results for “arch”'})).toBeVisible();
