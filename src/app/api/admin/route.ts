@@ -1,7 +1,7 @@
-import { eq,desc,and,sql } from 'drizzle-orm';
+import { eq,desc,and,sql,inArray } from 'drizzle-orm';
 import { requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { orders,orderAccess,products,rentalBookings,photoBookings,rentalItems,customerProfiles,auditLog,commerceSettings,outbox } from '@/db/schema';
+import { orders,orderItems,orderAccess,products,rentalBookings,photoBookings,rentalItems,customerProfiles,auditLog,commerceSettings,outbox } from '@/db/schema';
 import { getCommerceSettings } from '@/lib/commerce-settings';
 import { checkOrigin,readJson,errorResponse } from '@/lib/http';
 import { CommerceError } from '@/lib/commerce-input';
@@ -16,7 +16,8 @@ export async function GET(){try{
   db().select({id:customerProfiles.id,name:customerProfiles.name,updatedAt:customerProfiles.updatedAt}).from(customerProfiles).limit(100),
   db().select({id:auditLog.id,action:auditLog.action,entityType:auditLog.entityType,entityId:auditLog.entityId,createdAt:auditLog.createdAt}).from(auditLog).orderBy(desc(auditLog.createdAt)).limit(50),getCommerceSettings()
  ]);
- return Response.json({user:{email:user.email,role},orders:orderRows,products:productRows,rentals,photos,customers,audit,settings},{headers:{'Cache-Control':'private, no-store'}});
+ const lines=orderRows.length?await db().select({orderId:orderItems.orderId,label:orderItems.label,quantity:orderItems.quantity,unitCents:orderItems.unitCents,kind:orderItems.kind}).from(orderItems).where(inArray(orderItems.orderId,orderRows.map(o=>o.id))):[];
+ return Response.json({user:{email:user.email,role},orders:orderRows.map(o=>({...o,items:lines.filter(l=>l.orderId===o.id)})),products:productRows,rentals,photos,customers,audit,settings},{headers:{'Cache-Control':'private, no-store'}});
  }catch(error){return errorResponse(error);}}
 export async function POST(request:Request){try{
  checkOrigin(request);const identity=await requireAdmin(),body=await readJson(request,adminAction);
