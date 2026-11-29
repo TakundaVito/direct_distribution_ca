@@ -16,4 +16,4 @@ export async function adminIdentity(){
  if(!admin||!['owner','staff'].includes(admin.role))throw new CommerceError(403,'This account does not have administrator access.');
  return {user,role:admin.role};
 }
-export async function requireAdmin(){const identity=await adminIdentity();const client=await sessionClient();const {data,error}=await client.auth.mfa.getAuthenticatorAssuranceLevel();if(error||data.currentLevel!=='aal2')throw new CommerceError(403,'Verify your authenticator code to access administration.');return identity;}
+export async function requireAdmin(){const identity=await adminIdentity();if(process.env.PROTOTYPE_ADMIN_PASSWORD_ONLY==='true'){const settings=env();if(settings.CATALOG_MODE!=='preview'||settings.PAYPAL_ENV!=='sandbox')throw new CommerceError(503,'Password-only admin access is restricted to the preview catalogue and PayPal sandbox.');return identity;}const client=await sessionClient();const {data,error}=await client.auth.mfa.getAuthenticatorAssuranceLevel();if(error||data.currentLevel!=='aal2')throw new CommerceError(403,'Verify your authenticator code to access administration.');return identity;}

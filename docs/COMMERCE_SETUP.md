@@ -85,3 +85,7 @@ Payments shows the latest 100 persisted provider transactions with order/custome
 Knowledge and SEO are stored as separate validated documents in the existing private `commerce_settings` table. No new table or permissive client policy is needed. Only the owner can save these settings. Only published knowledge facts enter the assistant prompt; drafts and all private customer/payment data stay out. Per-page SEO controls titles/descriptions and social metadata for key public routes. Preview noindex and robots rules remain enforced independently of editor content.
 
 The temporary token-protected prototype seed adds three reserved example.com test customers through the supported Auth Admin API and joins their private profiles. It imports the existing eight products and seven rentals as drafts with zero product stock, preserves existing edits, and adds draft knowledge topics. Repeated seed calls preserve existing accounts/items. No fake paid orders or transactions are inserted. Credentials are kept outside the repository. The setup token is removed from Render after use.
+
+## Prototype password-only administration
+
+At the owner’s request, `PROTOTYPE_ADMIN_PASSWORD_ONLY=true` skips the authenticator step after password sign-in and database role validation. It is permitted only with `CATALOG_MODE=preview` and `PAYPAL_ENV=sandbox`; other modes fail closed. Customer and suspended accounts remain blocked. Set it to false before enabling live trading to restore the authenticator requirement.
