@@ -1,0 +1,5 @@
+import { it,expect } from 'vitest';
+import { statusLabel,activityLabel,fromDisplayUnits,toDisplayUnits,settingsFieldLabel } from '../src/lib/admin-display';
+it('converts CAD amounts and percentages to exact stored integer units',()=>{expect(fromDisplayUnits('12.99',100)).toBe(1299);expect(fromDisplayUnits('9.97',100)).toBe(997);expect(fromDisplayUnits('13',100)).toBe(1300);expect(toDisplayUnits(1299,100)).toBe(12.99);expect(toDisplayUnits(1300,100)).toBe(13);});
+it('shows understandable statuses while retaining unknown activity information',()=>{expect(statusLabel('pending')).toBe('Awaiting payment');expect(statusLabel('fulfilling')).toBe('Preparing order');expect(activityLabel('user.suspend.completed')).toBe('Customer access suspended');expect(activityLabel('future.action_name')).toBe('future action name');});
+it('points validation errors to the relevant service and friendly field name',()=>expect(settingsFieldLabel(['zones',1,'rateCents'])).toBe('delivery services → service 2 → delivery price'));
