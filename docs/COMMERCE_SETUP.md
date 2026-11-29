@@ -89,3 +89,11 @@ The temporary token-protected prototype seed adds three reserved example.com tes
 ## Prototype password-only administration
 
 At the owner’s request, `PROTOTYPE_ADMIN_PASSWORD_ONLY=true` skips the authenticator step after password sign-in and database role validation. It is permitted only with `CATALOG_MODE=preview` and `PAYPAL_ENV=sandbox`; other modes fail closed. Customer and suspended accounts remain blocked. Set it to false before enabling live trading to restore the authenticator requirement.
+
+## Client showcase dataset
+
+The operator-token-protected `/api/admin/bootstrap/showcase` route works only in preview + PayPal sandbox. It adds six `demo-customer-XX@example.com` customers and two `demo-*-staff@example.com` staff accounts. Existing non-demo email collisions are rejected. One new customer is initially suspended. All demo users have server-controlled prototype metadata; no owner is added. Existing accounts and business records are preserved on rerun.
+
+The dataset includes 13 orders, 10 simulated payment rows (`DEMO-PAYMENT-*`, statuses `demo_completed`/`demo_refunded`), 8 rental requests, 5 photo enquiries and 2 draft photography packages. Fixed `dddddddd-dddd-4ddd-8ddd-*` record IDs make retries idempotent and identify demo records across admin/customer views. No payment API calls or customer emails are sent. Demo status updates do not queue notification jobs. Product stock has artificial values only for presentation; it is set on the first showcase seed and subsequent seeds preserve edits.
+
+`SHOWCASE_DATA_ENABLED=true` displays the admin demo banner. Linked artificial customers can see their own demonstration purchases in account history; real accounts cannot access them. All demo data must be removed or separately archived before a real launch, including demo staff, synthetic stock and confirmed rental dates. Do not treat simulated purchases as revenue, fulfilment instructions, or proof of a PayPal integration test. Restore real stock and approved business data before enabling database catalogue mode or live payments. The temporary setup token is cleared after seeding. Login passwords stay in a private local file outside Git.

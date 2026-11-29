@@ -1,4 +1,5 @@
 import { eq,desc,and,sql,inArray } from 'drizzle-orm';
+import { isShowcaseId } from '@/lib/showcase';
 import { requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { orders,orderItems,orderAccess,products,rentalBookings,photoBookings,rentalItems,customerProfiles,auditLog,commerceSettings,outbox } from '@/db/schema';
@@ -17,7 +18,7 @@ export async function GET(){try{
   db().select({id:auditLog.id,action:auditLog.action,entityType:auditLog.entityType,entityId:auditLog.entityId,createdAt:auditLog.createdAt}).from(auditLog).orderBy(desc(auditLog.createdAt)).limit(50),getCommerceSettings()
  ]);
  const lines=orderRows.length?await db().select({orderId:orderItems.orderId,label:orderItems.label,quantity:orderItems.quantity,unitCents:orderItems.unitCents,kind:orderItems.kind}).from(orderItems).where(inArray(orderItems.orderId,orderRows.map(o=>o.id))):[];
- return Response.json({user:{email:user.email,role},orders:orderRows.map(o=>({...o,items:lines.filter(l=>l.orderId===o.id)})),products:productRows,rentals,photos,customers,audit,settings},{headers:{'Cache-Control':'private, no-store'}});
+ return Response.json({user:{email:user.email,role},orders:orderRows.map(o=>({...o,isDemo:isShowcaseId(o.id),items:lines.filter(l=>l.orderId===o.id)})),products:productRows,rentals,photos,customers,audit,settings},{headers:{'Cache-Control':'private, no-store'}});
  }catch(error){return errorResponse(error);}}
 export async function POST(request:Request){try{
  checkOrigin(request);const identity=await requireAdmin(),body=await readJson(request,adminAction);
@@ -40,7 +41,7 @@ export async function POST(request:Request){try{
    const [booking]=await tx.select().from(photoBookings).where(eq(photoBookings.id,body.id)).for('update');if(!booking)throw new CommerceError(404,'Request not found.');if(!validBookingTransition(booking.status,body.status))throw new CommerceError(409,'This request cannot move to that status.');await tx.update(photoBookings).set({status:body.status}).where(eq(photoBookings.id,body.id));entityId=body.id;entityType='photo_booking';
   }
   await tx.insert(auditLog).values({actorId:identity.user.id,action:`${body.action}.updated`,entityId,entityType,details:{...(body.action==='settings'?{settingsChanged:true}:body.action==='product'?{stock:body.stock,priceCents:body.priceCents,published:body.published}:{status:body.status})}});
-  if(body.action==='order'||body.action==='rental'||body.action==='photography')await tx.insert(outbox).values({kind:'status_changed',dedupeKey:`status:${entityType}:${entityId}:${body.status}`,payload:{entityId,entityType,status:body.status}}).onConflictDoNothing();
+  if((body.action==='order'||body.action==='rental'||body.action==='photography')&&!isShowcaseId(entityId))await tx.insert(outbox).values({kind:'status_changed',dedupeKey:`status:${entityType}:${entityId}:${body.status}`,payload:{entityId,entityType,status:body.status}}).onConflictDoNothing();
  });
  return Response.json({message:'Changes saved.'});
  }catch(error){const code=(error as {cause?:{code?:string};code?:string})?.cause?.code??(error as {code?:string})?.code;if(code==='23P01')return errorResponse(new CommerceError(409,'These rental dates conflict with an existing reservation. Choose different dates before confirming.'));return errorResponse(error);}}
