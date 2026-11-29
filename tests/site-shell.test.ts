@@ -1,0 +1,11 @@
+import { it,expect,vi } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+const state=vi.hoisted(()=>({path:'/admin'}));
+vi.mock('next/navigation',()=>({usePathname:()=>state.path,useRouter:()=>({replace:()=>{},refresh:()=>{}})}));
+vi.mock('../src/components/site-header',()=>({SiteHeader:()=>createElement('div',null,'Customer navigation')}));
+vi.mock('../src/components/shopping-assistant',()=>({ShoppingAssistant:()=>createElement('div',null,'Customer assistant')}));
+import { SiteShell } from '../src/components/site-shell';
+const render=()=>renderToStaticMarkup(createElement(SiteShell,{footer:createElement('footer',null,'Customer footer')},createElement('main',null,'Page content')));
+it('keeps admin pages separate from customer navigation, footer and assistant',()=>{for(const path of ['/admin','/admin/users']){state.path=path;const html=render();expect(html).toContain('Administration');expect(html).toContain('Page content');expect(html).toContain('Sign out');expect(html).not.toContain('Customer navigation');expect(html).not.toContain('Customer footer');expect(html).not.toContain('Customer assistant');}});
+it('retains the customer storefront for normal account and shopping pages',()=>{for(const path of ['/account','/products']){state.path=path;const html=render();expect(html).toContain('Customer navigation');expect(html).toContain('Customer footer');expect(html).toContain('Customer assistant');expect(html).not.toContain('admin-portal-header');}});
