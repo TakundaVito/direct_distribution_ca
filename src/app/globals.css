@@ -32,3 +32,7 @@
 @media(max-width:380px){.store-header .logo-frame{display:block;flex-basis:39px;width:39px;height:29px}.store-header .brand{font-size:10px;gap:5px}.store-header .brand small{font-size:6px;letter-spacing:.09em}.store-header-row{gap:4px}}
 
 .store-header .brand,.drawer-top .brand{white-space:nowrap;flex-shrink:0}.desktop-search{min-width:0}
+
+/* A calmer business workspace. */
+.admin-top{background:#e9ebdf;padding:28px;border-radius:16px}.admin-top .admin-welcome{font-size:14px;max-width:500px;margin-bottom:13px}.admin-top h1{font-size:clamp(28px,4vw,43px)}.admin-metrics>div{border-radius:12px;border-color:#e2e3da}.admin-metrics strong{font-size:34px}.admin-metrics span{margin-bottom:8px}.admin-tabs{background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px;gap:4px}.admin-tabs button{border:0;border-radius:7px;min-height:46px}.admin-tabs button.active{background:var(--ink);color:white}.admin-section-heading h2{font-size:27px}.admin-content .admin-empty{background:#fffdf8;border-radius:12px;padding:48px 22px}.admin-content .admin-record,.admin-order{border-radius:10px}.admin-content .button{border-radius:7px}.admin-content .field input,.admin-content .field select{border-radius:6px}.admin-top>.button{white-space:nowrap}
+@media(max-width:700px){.admin-top{padding:22px}.admin-metrics{gap:10px}.admin-metrics>div{padding:18px}.admin-tabs{position:sticky;top:175px;z-index:10;margin-inline:0;padding-inline:5px}.admin-content{padding-top:25px}}
