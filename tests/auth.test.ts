@@ -7,6 +7,7 @@ vi.mock('../src/lib/supabase/session',()=>({sessionClient:async()=>({auth:{getUs
 vi.mock('../src/lib/db',()=>({db:()=>({select:()=>({from:()=>({where:async()=>mocks.role})})})}));
 import { requireAdmin } from '../src/lib/auth';
 import { GET } from '../src/app/api/admin/route';
+import { POST as workspacePOST } from '../src/app/api/admin/workspace/route';
 import { GET as usersGET,POST as usersPOST } from '../src/app/api/admin/users/route';
 describe('administrator authorization',()=>{
  beforeEach(()=>{mocks.user=null;mocks.role=[];mocks.level='aal1';mocks.service=false;mocks.banned=null;});
@@ -16,4 +17,5 @@ describe('administrator authorization',()=>{
  it('accepts a verified session with a database admin role',async()=>{mocks.user={id:crypto.randomUUID()};mocks.role=[{role:'owner'}];mocks.level='aal2';expect((await requireAdmin()).role).toBe('owner');});
  it('rejects suspended users even when a session token still exists',async()=>{mocks.user={id:crypto.randomUUID()};mocks.role=[{role:'owner'}];mocks.level='aal2';mocks.service=true;mocks.banned='2099-01-01';await expect(requireAdmin()).rejects.toMatchObject({status:401});});
  it('does not allow staff to list or mutate users',async()=>{mocks.user={id:crypto.randomUUID()};mocks.role=[{role:'staff'}];mocks.level='aal2';expect((await usersGET(new Request('http://localhost:3000/api/admin/users'))).status).toBe(403);const r=await usersPOST(new Request('http://localhost:3000/api/admin/users',{method:'POST',headers:{origin:'http://localhost:3000','Content-Type':'application/json'},body:'{}'}));expect(r.status).toBe(403);});
+ it('prevents staff from publishing AI knowledge and SEO settings',async()=>{mocks.user={id:crypto.randomUUID()};mocks.role=[{role:'staff'}];mocks.level='aal2';for(const body of [{action:'knowledge',value:{entries:[]}},{action:'seo',value:{siteName:'Test shop',pages:[]}}]){const r=await workspacePOST(new Request('http://localhost:3000/api/admin/workspace',{method:'POST',headers:{origin:'http://localhost:3000','Content-Type':'application/json'},body:JSON.stringify(body)}));expect(r.status).toBe(403);}});
 });

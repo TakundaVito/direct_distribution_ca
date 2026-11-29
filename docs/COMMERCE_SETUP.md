@@ -75,3 +75,13 @@ The chat sends bounded user/assistant messages and public catalog data only. It 
 ## User management
 
 The Users tab is owner-only and requires MFA, database connection and the server-only Supabase service key. It lists paginated Auth accounts, joins public display names from private customer profiles, and permits suspension/restoration of customer accounts with a mandatory audit reason. Self and business administrator accounts are protected. The server rechecks Auth suspension for signed-in requests, including existing access tokens. Every mutation records an audit intent before the Auth API call and records completion/failure afterward; an external API and database cannot share one transaction, so interrupted attempts remain visible for reconciliation. Account creation uses normal customer sign-up. Business roles remain in the existing owner provisioning process; the UI does not grant roles or delete accounts.
+
+## Business dashboard workspaces
+
+`/admin` defaults to an overview with Orders, Payments, Products, Rental inventory, Photo packages, Bookings, Shipping & tax, Customers, Users, AI knowledge, SEO and Activity. Catalogue create/edit actions are validated, audited, and protected by business roles plus MFA. Archive by unpublishing to preserve historical references. The image selector uses the bundled image library; new media upload is not part of this editor.
+
+Payments shows the latest 100 persisted provider transactions with order/customer references and links to PayPal. There is no manual paid switch or direct refund action. Refunds/disputes remain provider operations; automatic refund/reversal reconciliation remains launch work as noted above.
+
+Knowledge and SEO are stored as separate validated documents in the existing private `commerce_settings` table. No new table or permissive client policy is needed. Only the owner can save these settings. Only published knowledge facts enter the assistant prompt; drafts and all private customer/payment data stay out. Per-page SEO controls titles/descriptions and social metadata for key public routes. Preview noindex and robots rules remain enforced independently of editor content.
+
+The temporary token-protected prototype seed adds three reserved example.com test customers through the supported Auth Admin API and joins their private profiles. It imports the existing eight products and seven rentals as drafts with zero product stock, preserves existing edits, and adds draft knowledge topics. Repeated seed calls preserve existing accounts/items. No fake paid orders or transactions are inserted. Credentials are kept outside the repository. The setup token is removed from Render after use.
